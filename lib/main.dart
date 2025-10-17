@@ -39,6 +39,11 @@ class MyHomePage extends StatelessWidget {
             ElevatedButton(onPressed: _update, child: const Text('update')),
             const SizedBox(height: 10),
             ElevatedButton(onPressed: _delete, child: const Text('delete')),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _deleteAll,
+              child: const Text('delete all'),
+            ),
           ],
         ),
       ),
@@ -76,5 +81,10 @@ class MyHomePage extends StatelessWidget {
     final id = await dbHelper.queryRowCount();
     final rowsDeleted = await dbHelper.delete(id);
     debugPrint('deleted $rowsDeleted row(s): row $id');
+  }
+
+  void _deleteAll() async {
+    final rowsDeleted = await dbHelper.deleteAll();
+    debugPrint('Deleted all/$rowsDeleted row(s)');
   }
 }

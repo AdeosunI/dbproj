@@ -57,4 +57,8 @@ $columnAge INTEGER NOT NULL
   Future<int> delete(int id) async {
     return await _db.delete(table, where: '$columnId = ?', whereArgs: [id]);
   }
+
+  Future<int> deleteAll() async {
+    return await _db.delete(table);
+  }
 }
