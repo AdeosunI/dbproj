@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'database_helper.dart';
 
 final dbHelper = DatabaseHelper();
@@ -21,8 +22,27 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MyHomePage extends StatelessWidget {
+class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  late TextEditingController _rowTextController;
+
+  @override
+  void initState() {
+    super.initState();
+    _rowTextController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _rowTextController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +54,34 @@ class MyHomePage extends StatelessWidget {
           children: <Widget>[
             ElevatedButton(onPressed: _insert, child: const Text('insert')),
             const SizedBox(height: 10),
-            ElevatedButton(onPressed: _query, child: const Text('query')),
+            ElevatedButton(onPressed: _query, child: const Text('query all')),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                SizedBox(
+                  width: 250,
+                  child: TextField(
+                    controller: _rowTextController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: 'column id',
+                      hintText: 'What row do you want?',
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    if (_rowTextController.text.isEmpty) return;
+
+                    _queryRow(int.parse(_rowTextController.text));
+                  },
+                  child: const Text('query'),
+                ),
+              ],
+            ),
             const SizedBox(height: 10),
             ElevatedButton(onPressed: _update, child: const Text('update')),
             const SizedBox(height: 10),
@@ -65,6 +112,18 @@ class MyHomePage extends StatelessWidget {
     for (final row in allRows) {
       debugPrint(row.toString());
     }
+  }
+
+  void _queryRow(int id) async {
+    final row = await dbHelper.queryRow(id);
+
+    if (row.isEmpty) {
+      debugPrint('row $id does not exist');
+      return;
+    }
+
+    debugPrint('query row $id');
+    debugPrint(row[0].toString());
   }
 
   void _update() async {

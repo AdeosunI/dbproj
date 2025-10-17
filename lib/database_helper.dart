@@ -39,6 +39,10 @@ $columnAge INTEGER NOT NULL
     return await _db.query(table);
   }
 
+  Future<List<Map<String, dynamic>>> queryRow(int id) async {
+    return await _db.query(table, where: '$columnId = $id');
+  }
+
   Future<int> queryRowCount() async {
     final results = await _db.rawQuery('SELECT COUNT(*) FROM $table');
     return Sqflite.firstIntValue(results) ?? 0;
